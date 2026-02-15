@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TuinOntwerper AI</title>
+    <!-- We gebruiken FontAwesome voor de zon/schaduw iconen -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com">
+    <style>
+        :root {
+            --olijfgroen: #556B2F;
+            --wit: #ffffff;
+            --goud: #FFD700;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--olijfgroen);
+            color: var(--wit);
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+            padding: 20px;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            height: 100%;
+            animation: fadeIn 0.4s;
+        }
+
+        .active { display: flex; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        h2, h3 { margin-bottom: 10px; }
+
+        /* SCHERM 1: HOME */
+        .push-button {
+            width: 280px;
+            height: 280px;
+            border-radius: 30px;
+            border: 6px solid var(--wit);
+            background-image: url('https://images.unsplash.com');
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+            margin-top: 50px;
+            transition: transform 0.1s;
+        }
+
+        .push-button:active { transform: scale(0.92); }
+
+        /* SCHERM 2: INPUT */
+        .input-group { width: 100%; text-align: left; margin-bottom: 15px; }
+        
+        input {
+            width: 93%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            font-size: 16px;
+            margin-top: 5px;
+        }
+
+        .icon-row {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .icon-btn {
+            flex: 1;
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .icon-btn i { font-size: 24px; display: block; margin-bottom: 5px; }
+
+        .icon-btn.selected {
+            background: var(--wit);
+            color: var(--olijfgroen);
+            border: 2px solid var(--goud);
+        }
+
+        .generate-btn {
+            background-color: var(--wit);
+            color: var(--olijfgroen);
+            padding: 18px;
+            width: 100%;
+            border-radius: 15px;
+            border: none;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        /* SCHERM 3: RESULTAAT */
+        .result-header-img {
+            width: 100%;
+            height: 180px;
+            border-radius: 15px;
+            background-size: cover;
+            background-position: center;
+            margin-bottom: 20px;
+            border: 3px solid var(--wit);
+        }
+
+        .dashboard {
+            background: rgba(255,255,255,0.95);
+            color: #333;
+            width: 92%;
+            padding: 15px;
+            border-radius: 15px;
+            overflow-y: auto;
+            max-height: 400px;
+            text-align: left;
+        }
+
+        .plant-item {
+            border-bottom: 1px solid #ddd;
+            padding: 8px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .category-title {
+            color: var(--olijfgroen);
+            font-weight: bold;
+            margin-top: 10px;
+            border-bottom: 2px solid var(--olijfgroen);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- SCREEN 1 -->
+    <div id="screen1" class="screen active">
+        <h1>Tuin Ontwerper</h1>
+        <div class="push-button" onclick="goToScreen(2)"></div>
+        <p style="margin-top: 20px;">Druk op de planten om te beginnen</p>
+    </div>
+
+    <!-- SCREEN 2 -->
+    <div id="screen2" class="screen">
+        <div class="input-group">
+            <label>Te beplanten vierkante meters:</label>
+            <input type="number" id="m2" placeholder="Bijv. 25">
+        </div>
+
+        <div class="input-group">
+            <label>Vul hier je kleuren in:</label>
+            <input type="text" id="colors" placeholder="Bijv. Wit, blauw en geel">
+        </div>
+
+        <div class="input-group">
+            <label>Zonlicht?</label>
+            <div class="icon-row">
+                <div class="icon-btn" id="sunBtn" onclick="setChoice('light', 'Zonnig', 'sunBtn')">
+                    <i class="fas fa-sun"></i>Zonnig
+                </div>
+                <div class="icon-btn" id="shadeBtn" onclick="setChoice('light', 'Schaduw', 'shadeBtn')">
+                    <i class="fas fa-cloud"></i>Schaduw
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Grondsoort?</label>
+            <div class="icon-row">
+                <div class="icon-btn" id="clayBtn" onclick="setChoice('soil', 'Kleigrond', 'clayBtn')">Klei</div>
+                <div class="icon-btn" id="sandBtn" onclick="setChoice('soil', 'Zandgrond', 'sandBtn')">Zand</div>
+            </div>
+        </div>
+
+        <button class="generate-btn" onclick="runAI()">ONTWERP GENEREREN</button>
+    </div>
+
+    <!-- SCREEN 3 -->
+    <div id="screen3" class="screen">
+        <div id="aiImg" class="result-header-img"></div>
+        <div class="dashboard" id="output">
+            <!-- Hier komt het AI resultaat -->
+        </div>
+        <button class="generate-btn" onclick="goToScreen(1)" style="margin-top: 15px;">NIEUW ONTWERP</button>
+    </div>
+</div>
+
+<script>
+    let choices = { light: '', soil: '' };
+
+    function goToScreen(n) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('screen' + n).classList.add('active');
+    }
+
+    function setChoice(type, val, btnId) {
+        choices[type] = val;
+        // Reset buttons in dezelfde rij
+        const parent = document.getElementById(btnId).parentElement;
+        parent.querySelectorAll('.icon-btn').forEach(b => b.classList.remove('selected'));
+        document.getElementById(btnId).classList.add('selected');
+    }
+
+    async function runAI() {
+        const m2 = document.getElementById('m2').value;
+        const colors = document.getElementById('colors').value;
+        const output = document.getElementById('output');
+        const aiImg = document.getElementById('aiImg');
+
+        if(!m2 || !colors || !choices.light || !choices.soil) {
+            alert("Vul a.u.v. alle velden in!");
+            return;
+        }
+
+        output.innerHTML = "AI berekent plan...";
+        goToScreen(3);
+
+        // STAP: AI AFBEELDING GENEREREN
+        // In een echte app koppel je hier aan DALL-E. Voor nu een realistische simulatie:
+        aiImg.style.backgroundImage = `url('https://images.unsplash.com')`;
+
+        // STAP: BEREKENING (AI Logic simulatie op basis van jouw regels)
+        setTimeout(() => {
+            const vasteAantal = Math.round(m2 * 7); // 7 per m2
+            const heesterAantal = Math.round(m2 / 4); // 1 per 4 m2
+            
+            output.innerHTML = `
+                <div class="category-title">VASTE PLANTEN (${vasteAantal} stuks)</div>
+                <div class="plant-item"><span>Salvia 'Mainacht' (${colors})</span> <span>${Math.round(vasteAantal/2)}x</span></div>
+                <div class="plant-item"><span>Echinacea Purpurea</span> <span>${Math.round(vasteAantal/2)}x</span></div>
+                
+                <div class="category-title">HEESTERS & GROEN</div>
+                <div class="plant-item"><span>Groenblijvende Taxus</span> <span>${heesterAantal}x</span></div>
+                <div class="plant-item"><span>Bladverliezende Hortensia</span> <span>${Math.round(heesterAantal/2)}x</span></div>
+
+                <div class="category-title">BOMEN & GRASSEN</div>
+                <div class="plant-item"><span>Siergras 'Pennisetum'</span> <span>${Math.round(m2/2)}x</span></div>
+                <div class="plant-item"><span>Kleine Meerstammige Boom</span> <span>1x</span></div>
+                
+                <p style="font-size: 12px; margin-top: 15px;">* Plan berekend voor ${choices.light} op ${choices.soil}.</p>
+            `;
+        }, 1500);
+    }
+</script>
+
+</body>
+</html>
